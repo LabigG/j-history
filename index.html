@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12121c">
+<title>היסטוריה עם J · שיעור 1</title>
+<!--
+  Lesson 1, all six tracks (2026-12-07): J as narrator (face + recorded voice) and a sketch story per track.
+  Files next to this page: j-face.jpg, audio/t<track>-<beat>.mp3 (made by make_audio.py from the "say" lines below).
+  Lines follow lessons/01-enlightenment.md. Speed button = playback rate, remembered on the device.
+  Hooks: JApp.show(track, beat), JApp.svg(track, beat).
+-->
+<style>
+:root { --bg:#12121c; --card:#1c1c2b; --line:#2e2e45; --ink:#f3f1ea; --muted:#a09fb3; --gold:#ffd23f; --paper:#fbf6ea; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+main { max-width:520px; margin:0 auto; padding:14px 16px 28px; }
+.top { display:flex; justify-content:space-between; align-items:baseline; color:var(--muted); font-size:13px; margin-bottom:10px; gap:10px; }
+.top b { color:var(--ink); font-size:15px; white-space:nowrap; }
+.narrator { display:grid; grid-template-columns:104px 1fr; gap:12px; align-items:center; margin-bottom:12px; }
+.face { position:relative; width:104px; height:104px; }
+.face img { width:100%; height:100%; object-fit:cover; object-position:50% 30%; border-radius:50%; border:3px solid var(--gold); display:block; background:#2a2a3d; animation:nod 2.2s ease-in-out infinite; }
+.face::before, .face::after { content:""; position:absolute; inset:-6px; border-radius:50%; border:2px solid var(--gold); opacity:0; animation:ring 1.6s ease-out infinite; }
+.face::after { animation-delay:.8s; }
+.face.quiet img { animation-play-state:paused; }
+.face.quiet::before, .face.quiet::after { display:none; }
+.say { position:relative; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:11px 13px; font-size:15px; line-height:1.5; min-height:104px; display:flex; align-items:center; }
+.say span { animation:fade .4s ease-out; }
+.board { background:var(--paper); border-radius:16px; overflow:hidden; line-height:0; box-shadow:0 0 0 1px var(--line), 0 10px 30px rgba(0,0,0,.35); }
+.board svg { width:100%; height:auto; display:block; }
+.bar { height:3px; background:var(--line); border-radius:2px; margin-top:12px; overflow:hidden; }
+.bar b { display:block; height:100%; width:0; background:var(--gold); }
+.bar b.run { animation:fill var(--dur) linear forwards; }
+.ctl { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; }
+button, .talk { font:inherit; font-weight:700; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 13px; cursor:pointer; }
+button.main { background:var(--gold); color:#12121c; border-color:transparent; flex:1; }
+button.speed { min-width:62px; color:var(--gold); font-variant-numeric:tabular-nums; }
+.dots { display:flex; gap:5px; justify-content:center; margin-top:10px; }
+.dots i { width:7px; height:7px; border-radius:50%; background:var(--line); }
+.dots i.on { background:var(--gold); }
+h2 { font-size:13px; letter-spacing:.06em; color:var(--muted); margin:20px 2px 8px; font-weight:700; }
+.tracks { display:grid; gap:8px; }
+.track { display:grid; grid-template-columns:30px 1fr auto; align-items:center; gap:10px; width:100%; text-align:start; font-size:15px; }
+.track .n { color:var(--muted); font-weight:800; text-align:center; }
+.track .d { color:var(--muted); font-size:12px; font-weight:600; }
+.track[aria-current="true"] { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+.track[aria-current="true"] .n { color:var(--gold); }
+.track.done .n::after { content:" ✓"; color:var(--gold); }
+.talk { display:block; text-align:center; text-decoration:none; margin-top:14px; }
+
+svg text { font-family:"Bradley Hand","Segoe Print","Comic Sans MS",system-ui,Arial,sans-serif; font-weight:700; }
+.ink [pathLength] { stroke-dasharray:1; stroke-dashoffset:1; animation:draw .55s ease-out forwards; animation-delay:calc(var(--i) * .1s); }
+.ink .f { opacity:0; animation:fade .45s ease-out forwards; animation-delay:calc(var(--i) * .1s + .2s); }
+.wob { transform-box:fill-box; transform-origin:50% 100%; animation:wob 1s ease-in-out infinite; animation-delay:2.4s; }
+.drop { transform-box:fill-box; animation:drop 1.4s ease-in infinite; animation-delay:2.4s; opacity:0; }
+.glow { transform-box:fill-box; transform-origin:50% 50%; animation:glow 1.6s ease-in-out infinite; animation-delay:1.4s; }
+@keyframes draw { to { stroke-dashoffset:0; } }
+@keyframes fade { from { opacity:0; } to { opacity:1; } }
+@keyframes fill { to { width:100%; } }
+@keyframes nod { 0%,100% { transform:translateY(0) rotate(-1.5deg); } 50% { transform:translateY(-3px) rotate(1.5deg); } }
+@keyframes ring { 0% { opacity:.7; transform:scale(.95); } 100% { opacity:0; transform:scale(1.18); } }
+@keyframes wob { 0%,100% { transform:rotate(-10deg); } 50% { transform:rotate(14deg); } }
+@keyframes drop { 0% { transform:translateY(0); opacity:0; } 20% { opacity:1; } 100% { transform:translateY(22px); opacity:0; } }
+@keyframes glow { 0%,100% { transform:scale(.9); opacity:.5; } 50% { transform:scale(1.15); opacity:1; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration:.01s !important; animation-delay:0s !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><b>היסטוריה עם J</b><span id="where"></span></div>
+  <div class="narrator">
+    <div class="face quiet" id="face"><img src="j-face.jpg" alt="J"></div>
+    <div class="say" id="say"></div>
+  </div>
+  <div class="board ink" id="board"></div>
+  <div class="bar"><b id="bar"></b></div>
+  <div class="dots" id="dots"></div>
+  <div class="ctl">
+    <button id="prev" aria-label="הקודם">→</button>
+    <button class="main" id="play">▶ הפעל</button>
+    <button id="next" aria-label="הבא">←</button>
+    <button class="speed" id="speed" aria-label="מהירות דיבור">×1.25</button>
+  </div>
+  <h2>הטראקים</h2>
+  <div class="tracks" id="tracks"></div>
+  <a class="talk" target="_blank" rel="noopener" href="https://elevenlabs.io/app/talk-to?agent_id=agent_4901m5ha3nnxebysermhpedtgdbw">🎙 יש שאלה? דבר עם J</a>
+</main>
+<script>
+(() => {
+  const K = "#222", GOLD = "#f4b400", BLUE = "#1d6fd8", RED = "#d62828", GRN = "#2a9d8f", PUR = "#7b2cbf";
+  const r1 = n => Math.round(n * 10) / 10;
+  const P = (d, c = K, w = 3, extra = "") => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + extra + '/>';
+  const F = (d, fill) => '<path class="f" d="' + d + '" fill="' + fill + '"/>';
+  const C = (cx, cy, r, c = K, w = 3) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>';
+  const T = (x, y, t, size = 16, c = K) => '<text class="f" x="' + x + '" y="' + y + '" text-anchor="middle" direction="rtl" font-size="' + size + '" fill="' + c + '">' + t + '</text>';
+  const circ = (cx, cy, r, fill) => F("M" + (cx - r) + " " + cy + " a" + r + " " + r + " 0 1 0 " + (2 * r) + " 0 a" + r + " " + r + " 0 1 0 " + (-2 * r) + " 0", fill);
+  const crownD = (x, y, s) => "M" + r1(x - 9 * s) + " " + y + " l" + r1(-2 * s) + " " + r1(-11 * s) + " l" + r1(5.5 * s) + " " + r1(5 * s) + " l" + r1(5.5 * s) + " " + r1(-8 * s) + " l" + r1(5.5 * s) + " " + r1(8 * s) + " l" + r1(5.5 * s) + " " + r1(-5 * s) + " l" + r1(-2 * s) + " " + r1(11 * s) + " z";
+  const crown = (x, y, s, cls = "") => '<g class="' + cls + '">' + F(crownD(x, y, s), "#ffd23f") + P(crownD(x, y, s), K, 2.5) + '</g>';
+  const arrow = (x1, y1, x2, y2, c = K, w = 2.5) => { const a = Math.atan2(y2 - y1, x2 - x1), h = 9; return P("M" + x1 + " " + y1 + " L" + x2 + " " + y2 + " M" + x2 + " " + y2 + " L" + r1(x2 - h * Math.cos(a - .5)) + " " + r1(y2 - h * Math.sin(a - .5)) + " M" + x2 + " " + y2 + " L" + r1(x2 - h * Math.cos(a + .5)) + " " + r1(y2 - h * Math.sin(a + .5)), c, w); };
+  const flag = (x, y, c, h = 46) => F("M" + x + " " + (y - h) + " h26 v16 h-26 z", c) + P("M" + x + " " + y + " V" + (y - h) + " h26 v16 h-26", K, 2.5);
+  const bulb = (x, y, r = 20) => '<g class="glow">' + circ(x, y, r * 1.7, "#fff3b0") + '</g>' + circ(x, y, r, "#ffd23f") + C(x, y, r) + P("M" + r1(x - r * .4) + " " + (y + r) + " h" + r1(r * .8) + " v" + r1(r * .4) + " h" + r1(-r * .8) + " z");
+  const scales = (x, y, s = 1) => P("M" + x + " " + y + " V" + (y - 50 * s) + " M" + (x - 30 * s) + " " + (y - 44 * s) + " H" + (x + 30 * s) + " M" + (x - 14 * s) + " " + y + " h" + (28 * s)) + P("M" + (x - 30 * s) + " " + (y - 44 * s) + " l" + (-10 * s) + " " + (18 * s) + " h" + (20 * s) + " z M" + (x + 30 * s) + " " + (y - 44 * s) + " l" + (-10 * s) + " " + (18 * s) + " h" + (20 * s) + " z", K, 2);
+  const card = (x, y, w, h, c = K) => P("M" + (x + 8) + " " + y + " h" + (w - 16) + " q8 0 8 8 v" + (h - 16) + " q0 8 -8 8 h" + (-(w - 16)) + " q-8 0 -8 -8 v" + (-(h - 16)) + " q0 -8 8 -8 z", c, 2.5);
+  const ground = (y = 228) => P("M16 " + y + " q184 -6 368 0");
+  const star = (cx, cy, n, a, b) => { let d = ""; for (let i = 0; i < n * 2; i++) { const t = Math.PI * i / n, r = i % 2 ? b : a; d += (i ? "L" : "M") + r1(cx + Math.cos(t) * r) + " " + r1(cy + Math.sin(t) * r) + " "; } return d + "Z"; };
+  const house = (x, y, lit) => (lit ? F("M" + (x + 6) + " " + (y - 16) + " h8 v8 h-8 z", "#ffd23f") : "") + P("M" + x + " " + y + " V" + (y - 22) + " L" + (x + 14) + " " + (y - 36) + " L" + (x + 28) + " " + (y - 22) + " V" + y + " Z", K, 2.5) + P("M" + (x + 6) + " " + (y - 16) + " h8 v8 h-8 z", K, 1.8);
+
+  // stick person; (x, y) = feet
+  function man(x, y, s = 1, o = {}) {
+    const hy = y - 52 * s, sh = y - 38 * s, hip = y - 18 * s;
+    let out = C(x, r1(hy), r1(9 * s)) + P("M" + x + " " + r1(hy + 9 * s) + " V" + r1(hip)) + P("M" + x + " " + r1(hip) + " L" + r1(x - 8 * s) + " " + y + " M" + x + " " + r1(hip) + " L" + r1(x + 8 * s) + " " + y);
+    const down = d => "M" + x + " " + r1(sh) + " L" + r1(x + d * 11 * s) + " " + r1(sh + 14 * s), up = d => "M" + x + " " + r1(sh) + " L" + r1(x + d * 13 * s) + " " + r1(sh - 17 * s);
+    out += P((o.up === "both" || o.up === "left" ? up(-1) : down(-1)) + " " + (o.up === "both" || o.up === "right" ? up(1) : down(1)));
+    if (o.face === "smile") out += P("M" + r1(x - 4 * s) + " " + r1(hy + 2 * s) + " q" + r1(4 * s) + " " + r1(4 * s) + " " + r1(8 * s) + " 0", K, 2);
+    if (o.face === "worry") out += P("M" + r1(x - 4 * s) + " " + r1(hy + 4 * s) + " q" + r1(4 * s) + " " + r1(-4 * s) + " " + r1(8 * s) + " 0", K, 2);
+    if (o.crown) out += crown(x, r1(hy - 9 * s), s, o.crownCls || "");
+    if (o.noble) out += P("M" + r1(x - 8 * s) + " " + r1(hy - 8 * s) + " h" + r1(16 * s) + " M" + r1(x - 5 * s) + " " + r1(hy - 8 * s) + " v" + r1(-11 * s) + " h" + r1(10 * s) + " v" + r1(11 * s), PUR, 2.5) + P("M" + r1(x + 5 * s) + " " + r1(hy - 19 * s) + " q" + r1(8 * s) + " " + r1(-8 * s) + " " + r1(4 * s) + " " + r1(-14 * s), RED, 2);
+    if (o.wig) out += P("M" + r1(x - 10 * s) + " " + r1(hy + 5 * s) + " q" + r1(-7 * s) + " " + r1(-6 * s) + " " + r1(-2 * s) + " " + r1(-12 * s) + " q" + r1(-2 * s) + " " + r1(-9 * s) + " " + r1(7 * s) + " " + r1(-9 * s) + " q" + r1(5 * s) + " " + r1(-6 * s) + " " + r1(10 * s) + " 0 q" + r1(9 * s) + " 0 " + r1(7 * s) + " " + r1(9 * s) + " q" + r1(5 * s) + " " + r1(6 * s) + " " + r1(-2 * s) + " " + r1(12 * s), "#8a8a8a", 2.5);
+    if (o.bicorne) { const d = "M" + r1(x - 16 * s) + " " + r1(hy - 7 * s) + " q" + r1(16 * s) + " " + r1(-20 * s) + " " + r1(32 * s) + " 0 z"; out += F(d, "#333") + P(d, K, 2.5); }
+    if (o.skirt) out += P("M" + x + " " + r1(sh + 6 * s) + " L" + r1(x - 9 * s) + " " + r1(hip + 6 * s) + " H" + r1(x + 9 * s) + " Z", BLUE, 2.5);
+    return out;
+  }
+  const bowed = (x, y, s = 1) => C(x, r1(y - 32 * s), r1(8 * s)) + P("M" + r1(x + 6 * s) + " " + r1(y - 28 * s) + " L" + r1(x + 26 * s) + " " + r1(y - 14 * s) + " L" + r1(x + 18 * s) + " " + y + " M" + r1(x + 26 * s) + " " + r1(y - 14 * s) + " L" + r1(x + 36 * s) + " " + y + " M" + r1(x + 14 * s) + " " + r1(y - 23 * s) + " l" + r1(-6 * s) + " " + r1(14 * s));
+  function bub(x, y, w, h, lines, tailX, size = 14, c = K) {
+    let t = P("M" + (x + 12) + " " + y + " H" + (x + w - 12) + " q12 0 12 12 V" + (y + h - 12) + " q0 12 -12 12 H" + (tailX + 14) + " L" + (tailX + 2) + " " + (y + h + 16) + " L" + (tailX - 2) + " " + (y + h) + " H" + (x + 12) + " q-12 0 -12 -12 V" + (y + 12) + " q0 -12 12 -12 z", c, 2.5);
+    lines.forEach((l, i) => { t += T(x + w / 2, r1(y + 20 + i * (size + 4) + (h - lines.length * (size + 4)) / 2 - 3), l, size, c); });
+    return t;
+  }
+  const PYR = "M60 230 V200 H120 V140 H170 V85 H230 V140 H280 V200 H340 V230 Z";
+
+  const TRACKS = [
+    { title: "מי מחליט?", beats: [
+      { say: "דמיין: אירופה, לפני 300 שנה. נולדת למשפחה פשוטה. אין וויי־פיי, ואין לך שום מילה על איך המדינה מתנהלת.",
+        svg: () => T(200, 34, "אירופה, בערך שנת 1700", 18) + P("M20 220 q180 -8 360 0") + P("M70 220 V160 L115 120 L160 160 V220") + P("M100 220 V190 h22 v30") + P("M82 172 h18 v16 h-18 z", K, 2) + P("M140 138 V112 h12 v36", K, 2.5) + P("M146 104 q8 -8 0 -16 q-8 -8 2 -16", "#999", 2) + man(215, 220, 1, { face: "smile" }) + man(250, 220, 1, { face: "smile", skirt: true }) + man(292, 220, .68, { face: "smile", up: "right" }) + P("M338 150 q-22 6 -34 26 m2 -12 l-2 12 l12 -4", RED, 2.5) + T(346, 142, "זה אתה", 16, RED) },
+      { say: "ולמעלה, הכי למעלה, יושב המלך. הוא מחליט הכול. למה? כי הוא אמר.",
+        svg: () => P(PYR) + man(200, 85, .8, { crown: true, up: "both", face: "smile" }) + P("M200 14 v-8 M168 24 l-7 -6 M232 24 l7 -6 M152 46 h-9 M248 46 h9", GOLD, 2.5) + T(318, 70, "המלך:", 18, RED) + T(318, 92, "מחליט הכול", 18, RED) + P("M278 78 q-22 -2 -40 -14 m10 -2 l-10 2 l4 10", RED, 2.5) },
+      { say: "מתחתיו האצילים, עם זכויות מיוחדות. וכל השאר? סוחבים את כל הפירמידה על הגב, ואף אחד לא שואל אותם כלום.",
+        svg: () => P(PYR) + man(200, 85, .8, { crown: true, face: "smile" }) + man(145, 140, .72, { noble: true, face: "smile" }) + man(255, 140, .72, { noble: true, face: "smile" }) + man(78, 200, .58, { face: "worry" }) + man(102, 200, .58, { face: "worry" }) + man(298, 200, .58, { face: "worry" }) + man(322, 200, .58, { face: "worry" }) + T(58, 112, "האצילים:", 15, PUR) + T(58, 130, "זכויות מיוחדות", 13, PUR) + T(200, 252, "כל השאר: אפס השפעה", 16, BLUE) },
+      { say: "ואז מישהו למטה מרים יד, ושואל את השאלה הכי מסוכנת שיש: רגע... למה בעצם?",
+        svg: () => P("M20 222 q180 -6 360 0") + man(70, 222, 1, { face: "worry" }) + man(130, 222, 1, { face: "worry", skirt: true }) + man(200, 222, 1.1, { up: "right", face: "smile" }) + man(270, 222, 1, { face: "worry" }) + bub(96, 22, 196, 66, ["רגע... אולי המלך", "לא צריך להחליט הכול?"], 212, 15, RED) + P("M318 120 h56 v28 h-56 z", K, 2.5) + man(346, 120, .6, { crown: true, face: "worry" }) + T(382, 74, "?!", 22, K) },
+      { say: "והשאלות מתחילות להתפשט. אולי לכל אדם יש זכויות? אולי גם לנו מגיע להשפיע? והמלך... מתחיל להזיע.",
+        svg: () => P("M150 110 h100 v40 h-100 z") + P("M196 110 l8 12 l-10 10 l8 18", RED, 2.5) + man(200, 110, .85, { crown: true, crownCls: "wob", face: "worry" }) + '<g class="drop">' + P("M222 58 q5 8 0 12 q-5 -4 0 -12 z", BLUE, 2) + '</g><g class="drop" style="animation-delay:3.1s">' + P("M178 62 q5 8 0 12 q-5 -4 0 -12 z", BLUE, 2) + '</g>' + P("M14 232 q186 -6 372 0") + man(60, 232, .9, { up: "right", face: "smile" }) + man(120, 232, .9, { up: "left", face: "smile", skirt: true }) + man(292, 232, .9, { up: "right", face: "smile" }) + man(346, 232, .9, { up: "both", face: "smile" }) + bub(8, 96, 132, 50, ["לכל אדם", "יש זכויות!"], 60, 14, BLUE) + bub(262, 96, 132, 50, ["גם לנו מגיע", "להשפיע!"], 330, 14, GRN) },
+      { say: "לכל הבלגן היפה הזה יש שם: תקופת ההשכלה. והיא הולכת לשנות את כל אירופה.",
+        svg: () => bulb(200, 52, 26) + P("M200 14 v-10 M158 26 l-10 -7 M242 26 l10 -7 M150 54 h-13 M250 54 h13", GOLD, 3) + T(200, 138, "תקופת ההשכלה", 30, RED) + T(200, 162, "הרעיונות מתפשטים בכל אירופה", 14) + P("M20 236 q180 -6 360 0") + [36, 96, 156, 216, 276, 336].map(x => house(x, 234, true)).join("") + P("M50 190 q30 -14 60 0 M110 190 q30 -14 60 0 M170 190 q30 -14 60 0 M230 190 q30 -14 60 0 M290 190 q30 -14 60 0", GOLD, 2.5, 'stroke-dasharray="1 8"') }
+    ] },
+    { title: "מתחילים להטיל ספק", beats: [
+      { say: "המאות ה־17 וה־18. עד עכשיו התשובה לכל שאלה הייתה: ככה זה תמיד היה, וככה אלוהים רוצה.",
+        svg: () => ground() + man(90, 228, 1.1, { crown: true, up: "right", face: "smile" }) + bub(40, 60, 170, 44, ["אלוהים נתן לי!"], 96, 16, RED) + P("M250 52 q-14 -2 -12 -16 q2 -14 18 -12 q6 -14 24 -8 q14 -8 24 6 q16 0 14 16 q0 14 -16 14 z", "#8a8a8a", 2.5) + arrow(262, 60, 124, 150, GOLD) + card(256, 150, 120, 62) + T(316, 176, "מסורת", 17) + T(316, 198, "ככה תמיד היה", 12) },
+      { say: "ואז מגיעים הוגי ההשכלה עם נשק סודי: תבונה. לחשוב בהיגיון, לבדוק טענות, ולשאול שאלות.",
+        svg: () => ground() + man(90, 228, 1.1, { wig: true, up: "right", face: "smile" }) + bulb(220, 80, 26) + T(220, 150, "תבונה", 28, RED) + P("M220 214 q-18 -10 -34 -2 v-14 q16 -8 34 2 q18 -10 34 -2 v14 q-16 -8 -34 2 z") + P("M220 198 v16", K, 2) + T(310, 78, "?", 34, BLUE) + T(344, 132, "?", 24, PUR) + T(150, 56, "?", 24, GRN) },
+      { say: "והם שואלים: זה שמשהו קיים מאה דורות, עושה אותו צודק? וזה שנולדת בארמון, אומר שמגיע לך לשלוט?",
+        svg: () => card(26, 56, 160, 60) + T(106, 92, "תמיד היה ככה", 16) + T(106, 158, "≠ צודק", 26, RED) + P("M240 206 h100 v-36 h-100 z M240 170 v-12 M340 170 v-12 M254 206 v16 M326 206 v16") + C(290, 152, 13) + P("M285 154 q5 4 10 0", K, 2) + crown(290, 139, 1) + T(290, 100, "נולד שליט?", 15, BLUE) + T(362, 150, "?", 34, RED) },
+      { say: "ג'ון לוק אומר: יש זכויות טבעיות. חיים, חירות, קניין. הן שלך כי אתה בן אדם, לא כי המלך היה במצב רוח טוב.",
+        svg: () => man(70, 226, 1.15, { wig: true, face: "smile", up: "right" }) + T(70, 250, "ג'ון לוק", 14) + P("M85 164 L138 140", K, 2.5) + card(138, 44, 240, 140) + T(258, 74, "זכויות טבעיות", 21, RED) + P("M180 132 q-20 -14 -9 -25 q9 -6 9 5 q0 -11 9 -5 q11 11 -9 25 z", RED, 2.5) + T(180, 164, "חיים", 15) + P("M236 122 q11 -16 22 0 q11 -16 22 0", BLUE, 3) + T(258, 164, "חירות", 15) + house(322, 136, false) + T(336, 164, "קניין", 15) },
+      { say: "ועוד רעיון: שוויון בפני החוק. אותו חוק לאציל ולאיכר.",
+        svg: () => T(200, 40, "שוויון בפני החוק", 24, RED) + scales(200, 214, 2) + man(140, 162, .6, { noble: true, face: "smile" }) + man(260, 162, .6, { face: "smile" }) + T(92, 190, "אציל", 15, PUR) + T(308, 190, "איכר", 15, BLUE) + T(200, 246, "אותו חוק לשניהם", 15) },
+      { say: "רק שנדייק: שוויון לכולם זה עוד לא היה. נשים, עניים ועוד הרבה נשארו בחוץ. אבל משהו נסדק: אנשים התחילו לדרוש הסברים.",
+        svg: () => ground(232) + card(34, 72, 150, 152) + T(109, 62, "זכויות פוליטיות", 14) + man(84, 216, .9, { face: "smile" }) + man(128, 216, .9, { face: "smile", noble: true }) + P("M184 104 l-11 15 l13 12 l-11 17", RED, 2.5) + man(262, 228, .9, { skirt: true, face: "worry" }) + man(312, 228, .85, { face: "worry" }) + man(352, 228, .6, { face: "worry" }) + bub(228, 86, 150, 42, ["ואנחנו?"], 280, 17, RED) }
+    ] },
+    { title: "ריבונות העם", beats: [
+      { say: "מילה חדשה: ריבונות. כלומר, הסמכות העליונה לשלוט. והשאלה הגדולה: של מי היא?",
+        svg: () => T(200, 34, "ריבונות = הסמכות העליונה לשלוט", 15) + crown(200, 112, 3.2) + T(200, 148, "של מי?", 24, RED) + arrow(168, 122, 96, 158, GOLD) + arrow(232, 122, 304, 158, GOLD) + man(72, 226, 1, { face: "smile", noble: true }) + T(72, 250, "של המלך?", 14) + man(300, 226, .9, { face: "smile" }) + man(330, 226, .9, { skirt: true, face: "smile" }) + man(360, 226, .9, { face: "smile" }) + T(330, 250, "של העם?", 14) },
+      { say: "עד עכשיו התשובה הייתה: של המלך. ואתה? אתה נתין. התפקיד שלך: לציית.",
+        svg: () => P("M70 180 h90 v48 h-90 z") + man(115, 180, 1.3, { crown: true, up: "right", face: "smile" }) + bub(150, 30, 120, 44, ["לציית!"], 170, 18, RED) + arrow(178, 150, 262, 186, RED) + bowed(276, 228, 1.1) + T(300, 252, "נתין", 18, BLUE) + P("M40 228 h340") },
+      { say: "ואז בא ז'אן־ז'אק רוסו ואומר: הסמכות נובעת מהעם. מהרצון של הציבור.",
+        svg: () => ground() + man(64, 228, 1.1, { wig: true, up: "right", face: "smile" }) + T(64, 250, "רוסו", 14) + bub(20, 44, 180, 54, ["הסמכות נובעת", "מהעם!"], 76, 15, RED) + card(270, 44, 100, 46) + T(320, 73, "שלטון", 17) + arrow(290, 158, 302, 100, GRN, 3) + arrow(350, 158, 338, 100, GRN, 3) + man(262, 228, .8, { face: "smile" }) + man(296, 228, .8, { skirt: true, face: "smile" }) + man(330, 228, .8, { face: "smile" }) + man(364, 228, .8, { skirt: true, face: "smile" }) },
+      { say: "ופתאום אתה לא נתין. אתה אזרח: יש לך מעמד, זכויות, לפעמים חובות, וזכות להשתתף בחיים הפוליטיים.",
+        svg: () => bowed(40, 216, 1) + T(62, 240, "נתין", 16, "#999") + P("M34 246 L96 222", RED, 3) + arrow(118, 190, 168, 190, K, 3) + man(218, 226, 1.3, { up: "both", face: "smile" }) + T(218, 250, "אזרח", 20, RED) + card(280, 64, 108, 120) + T(334, 94, "✓ זכויות", 15, GRN) + T(334, 124, "✓ חובות", 15, GRN) + T(334, 154, "✓ השתתפות", 14, GRN) },
+      { say: "אבל רגע. אם העם הוא הבוס, מי בדיוק נחשב העם? ומי שמרגיש חלק מאותו עם, לא אמור לשלוט בעצמו? תזכור את השאלה הזאת.",
+        svg: () => C(140, 140, 86, BLUE, 2.5) + T(140, 86, "העם", 22, BLUE) + man(104, 196, .8, { face: "smile" }) + man(140, 196, .8, { skirt: true, face: "smile" }) + man(176, 196, .8, { face: "smile" }) + man(292, 200, .8, { face: "worry" }) + man(332, 200, .8, { skirt: true, face: "worry" }) + T(312, 124, "ואנחנו?", 17, RED) + T(200, 250, "מי נחשב חלק מהעם?", 18, RED) }
+    ] },
+    { title: "מההשכלה ללאומיות", beats: [
+      { say: "שני רעיונות, לא להתבלבל. ההשכלה: זכויות, חירות, שוויון, ומאיפה מגיעה הסמכות לשלוט.",
+        svg: () => card(100, 30, 200, 200, RED) + bulb(200, 74, 18) + T(200, 136, "השכלה", 28, RED) + T(200, 166, "זכויות · חירות · שוויון", 14) + T(200, 192, "מקור הסמכות", 14) },
+      { say: "לאומיות מודרנית: אנשים שרואים בעצמם עם אחד, ורוצים לבטא את זה. לפעמים עם מדינה משלהם.",
+        svg: () => T(200, 38, "לאומיות מודרנית", 26, BLUE) + T(200, 62, "עם אחד שרוצה לבטא את עצמו", 14) + P("M40 232 q160 -96 320 0") + man(156, 196, .9, { face: "smile" }) + man(200, 188, .95, { up: "right", face: "smile" }) + man(244, 196, .9, { skirt: true, face: "smile" }) + flag(212, 138, GRN, 50) + T(200, 252, "לפעמים: מדינה משלנו", 14, GRN) },
+      { say: "ההשכלה לא המציאה את הלאומיות לבד. היו עוד מרכיבים בסיר: שינויים כלכליים וחברתיים, חינוך, ספרים ועיתונים, ושפה ותרבות משותפות.",
+        svg: () => T(200, 44, "לאומיות", 28, BLUE) + P("M184 124 q-10 -14 0 -28 M200 126 q10 -16 0 -32 M216 124 q-10 -14 0 -28", "#999", 2) + P("M140 150 q0 72 60 72 q60 0 60 -72 z") + P("M128 150 h144") + P("M166 218 l-8 14 M234 218 l8 14") + T(56, 92, "השכלה", 16, RED) + arrow(84, 100, 150, 142, RED) + T(58, 196, "כלכלה וחברה", 13) + arrow(100, 190, 140, 172) + T(344, 92, "חינוך", 16, GRN) + arrow(320, 100, 250, 142, GRN) + T(338, 150, "ספרים ועיתונים", 12) + arrow(296, 158, 266, 162) + T(340, 206, "שפה ותרבות", 13, PUR) + arrow(300, 200, 258, 186, PUR) },
+      { say: "עכשיו דמיין עם שחי תחת מלך או אימפריה, אבל יש לו שפה, תרבות והיסטוריה משלו.",
+        svg: () => crown(200, 62, 3) + T(200, 88, "אימפריה", 16) + ground() + man(56, 228, .7, { face: "worry" }) + man(84, 228, .7, { skirt: true, face: "worry" }) + flag(100, 206, "#e76f51", 36) + T(80, 150, "שפה", 15, "#e76f51") + man(176, 228, .7, { face: "worry" }) + man(204, 228, .7, { skirt: true, face: "worry" }) + flag(220, 206, GRN, 36) + T(200, 150, "תרבות", 15, GRN) + man(296, 228, .7, { face: "worry" }) + man(324, 228, .7, { skirt: true, face: "worry" }) + flag(340, 206, PUR, 36) + T(320, 150, "היסטוריה", 15, PUR) },
+      { say: "והם מחברים אחד ועוד אחד: אם הכוח מגיע מהעם, ואנחנו עם, אז למה שלא נחליט בעצמנו? ככה ההשכלה עזרה ללאומיות לצמוח במאה ה־19.",
+        svg: () => card(232, 26, 150, 50, RED) + T(307, 57, "הכוח מגיע מהעם", 15, RED) + T(212, 60, "+", 28) + card(62, 26, 130, 50, BLUE) + T(127, 57, "אנחנו עם", 15, BLUE) + T(40, 60, "=", 28) + ground() + man(140, 228, .9, { face: "smile", skirt: true }) + man(180, 228, 1, { up: "right", face: "smile" }) + flag(193, 173, GRN, 56) + man(224, 228, .9, { face: "smile" }) + bub(232, 110, 150, 44, ["נחליט בעצמנו!"], 250, 15, GRN) + T(70, 190, "המאה ה־19", 14, "#999") }
+    ] },
+    { title: "המהפכה הצרפתית", beats: [
+      { say: "1789. צרפת. הכול מתפוצץ: המהפכה הצרפתית.",
+        svg: () => F(star(200, 100, 14, 94, 66), "#ffe066") + P(star(200, 100, 14, 94, 66), RED, 3) + T(200, 120, "1789", 54, RED) + T(200, 228, "המהפכה הצרפתית", 24) },
+      { say: "למה? משבר כלכלי, אי־שוויון חברתי ומשבר פוליטי. שלושה גפרורים, חבית אחת.",
+        svg: () => P("M158 130 q-14 46 0 92 h84 q14 -46 0 -92 z") + P("M150 160 h100 M150 192 h100") + T(200, 184, "צרפת", 17) + P("M84 112 L150 148", "#b5651d", 4) + circ(84, 112, 7, RED) + T(70, 90, "משבר כלכלי", 14, RED) + P("M200 62 L200 122", "#b5651d", 4) + circ(200, 62, 7, RED) + T(200, 40, "אי־שוויון חברתי", 14, RED) + P("M316 112 L250 148", "#b5651d", 4) + circ(316, 112, 7, RED) + T(332, 90, "משבר פוליטי", 14, RED) },
+      { say: "ורעיונות ההשכלה נתנו לאנשים את המילים: חירות, שוויון, זכויות פוליטיות.",
+        svg: () => ground() + man(70, 228, .9, { up: "right", face: "smile" }) + P("M80.5 178 V120") + card(46, 88, 84, 32, BLUE) + T(88, 110, "חירות", 16, BLUE) + man(190, 228, .9, { up: "right", skirt: true, face: "smile" }) + P("M200.5 178 V96") + card(166, 64, 84, 32) + T(208, 86, "שוויון", 16) + man(310, 228, .9, { up: "right", face: "smile" }) + P("M320.5 178 V120") + card(286, 88, 84, 32, RED) + T(328, 110, "זכויות", 16, RED) + F("M20 18 h12 v24 h-12 z", "#2a6fdb") + F("M32 18 h12 v24 h-12 z", "#fff") + F("M44 18 h12 v24 h-12 z", "#e63946") + P("M20 60 V18 h36 v24 h-36", K, 2.5) },
+      { say: "הסדר המלוכני הישן מתערער, וכולם שואלים: מי מקור הסמכות, ומה התפקיד של האזרחים במדינה?",
+        svg: () => T(200, 40, "מי מקור הסמכות?", 20) + ground() + '<g transform="rotate(-14 130 228)">' + P("M90 228 V124 h80 v104 M80 178 h100 v50 h-100 z") + '</g>' + crown(266, 216, 1.7, "wob") + P("M214 222 q10 -8 20 0 M196 224 q6 -5 12 0", "#999", 2) + T(320, 110, "?", 44, RED) + T(276, 150, "?", 28, BLUE) + T(356, 164, "?", 24, GRN) },
+      { say: "ואז נפוליאון יוצא לכבוש. במקומות מסוימים הוא מפיץ את הרעיונות והחוקים של המהפכה. באחרים, הכיבוש מעצבן את המקומיים ומחזק אצלם זהות לאומית.",
+        svg: () => T(200, 30, "נפוליאון", 17) + P("M168 132 h64 v24 h-64 z") + man(200, 132, 1, { bicorne: true, up: "both", face: "smile" }) + arrow(162, 140, 96, 168, BLUE) + arrow(238, 140, 304, 168, RED) + card(24, 174, 124, 60, BLUE) + T(86, 200, "רעיונות וחוקים", 14, BLUE) + T(86, 220, "של המהפכה", 14, BLUE) + man(292, 232, .7, { up: "both", face: "worry" }) + man(326, 232, .7, { up: "right", face: "worry" }) + flag(335, 204, GRN, 36) + T(312, 252, "התנגדות ← זהות לאומית", 13, RED) }
+    ] },
+    { title: "סיכום: שלושה דברים", beats: [
+      { say: "סיכום, שלוש נקודות. אחת: תקופת ההשכלה. משתמשים בתבונה ומטילים ספק בסמכות מסורתית ובשלטון מוחלט.",
+        svg: () => T(326, 170, "1", 130, GOLD) + bulb(150, 78, 26) + T(150, 152, "תבונה", 30, RED) + T(150, 182, "מטילים ספק בסמכות", 14) },
+      { say: "שתיים: זכויות טבעיות, שוויון בפני החוק וריבונות העם. דרך חדשה לחשוב על היחסים בין האדם למדינה.",
+        svg: () => T(326, 170, "2", 130, GOLD) + scales(150, 116, 1.5) + T(150, 162, "זכויות", 30, RED) + T(150, 190, "שוויון בפני החוק", 14) + T(150, 210, "ריבונות העם", 14) },
+      { say: "שלוש: כל זה תרם לצמיחת הלאומיות המודרנית, יחד עם גורמים נוספים.",
+        svg: () => T(326, 170, "3", 130, GOLD) + F("M130 40 h60 v36 h-60 z", GRN) + P("M130 124 V40 h60 v36 h-60") + T(150, 162, "לאומיות", 30, RED) + T(150, 190, "+ גורמים נוספים", 15) },
+      { say: "ומה שחייבים לזכור לבגרות: השכלה ולאומיות קשורות, אבל הן לא אותו דבר. השכלה: זכויות, תבונה וסמכות. לאומיות: זהות של עם, והרצון שלו לבטא את עצמו.",
+        svg: () => C(110, 112, 76, RED, 3) + T(110, 102, "השכלה", 22, RED) + T(110, 128, "זכויות · תבונה", 13) + T(110, 148, "סמכות", 13) + C(290, 112, 76, BLUE, 3) + T(290, 102, "לאומיות", 22, BLUE) + T(290, 128, "זהות של עם", 13) + T(290, 148, "לבטא את עצמו", 13) + T(200, 124, "≠", 36) + T(200, 232, "קשורות, אבל לא אותו דבר", 19) },
+      { say: "עכשיו תורך. שלוש שאלות, ואני בודק אותך. מוכן?",
+        svg: () => T(200, 42, "עכשיו תורך", 24, RED) + card(274, 66, 96, 116) + T(322, 142, "?", 60, RED) + T(322, 208, "שאלה 1", 15) + card(152, 66, 96, 116) + T(200, 142, "?", 60, BLUE) + T(200, 208, "שאלה 2", 15) + card(30, 66, 96, 116) + T(78, 142, "?", 60, GRN) + T(78, 208, "שאלה 3", 15) }
+    ] }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const board = $("board"), say = $("say"), dots = $("dots"), bar = $("bar"), face = $("face"), playBtn = $("play"), speedBtn = $("speed"), list = $("tracks"), where = $("where");
+  const SPEEDS = [1, 1.25, 1.5, 1.75, 2], snd = new Audio(), done = new Set();
+  let tr = 0, cur = 0, playing = false, timer = null, rate = 1.25;
+  try { const s = parseFloat(localStorage.getItem("j-rate")); if (SPEEDS.includes(s)) rate = s; } catch (e) {}
+  const svgOf = (t, b) => '<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">' + TRACKS[t].beats[b].svg() + '</svg>';
+
+  function render() {
+    const beats = TRACKS[tr].beats;
+    board.innerHTML = svgOf(tr, cur);
+    const els = board.querySelectorAll("path, circle, text"), step = Math.min(1, 26 / els.length);
+    els.forEach((el, n) => {
+      if (!el.classList.contains("f") && !el.hasAttribute("stroke-dasharray")) el.setAttribute("pathLength", "1");
+      el.style.setProperty("--i", (n * step).toFixed(2));
+    });
+    say.innerHTML = "<span>" + beats[cur].say + "</span>";
+    where.textContent = "טראק " + (tr + 1) + " · " + TRACKS[tr].title;
+    dots.innerHTML = beats.map((_, k) => '<i class="' + (k <= cur ? "on" : "") + '"></i>').join("");
+    [...list.children].forEach((b, k) => { b.setAttribute("aria-current", String(k === tr)); b.classList.toggle("done", done.has(k)); });
+    speedBtn.textContent = "×" + rate;
+  }
+  function runBar(ms) { bar.classList.remove("run"); void bar.offsetWidth; bar.style.setProperty("--dur", ms + "ms"); bar.classList.add("run"); }
+  function stop(label) { playing = false; playBtn.textContent = label; face.classList.add("quiet"); bar.classList.remove("run"); }
+  function after() {
+    if (!playing) return;
+    if (cur < TRACKS[tr].beats.length - 1) return go(tr, cur + 1);
+    done.add(tr); render();
+    stop(tr < TRACKS.length - 1 ? "לטראק הבא ←" : "↻ מהתחלה");
+  }
+  function go(t, b) {
+    tr = (t + TRACKS.length) % TRACKS.length; cur = Math.max(0, Math.min(b, TRACKS[tr].beats.length - 1));
+    render();
+    clearTimeout(timer); snd.pause(); bar.classList.remove("run");
+    face.classList.toggle("quiet", !playing);
+    if (!playing) return;
+    snd.src = "audio/t" + (tr + 1) + "-" + (cur + 1) + ".mp3"; snd.playbackRate = rate;
+    snd.onloadedmetadata = () => { snd.playbackRate = rate; runBar(snd.duration * 1000 / rate + 700); };
+    snd.onended = () => { face.classList.add("quiet"); timer = setTimeout(after, 700); };
+    snd.onerror = () => { runBar(6000); timer = setTimeout(after, 6000); }; // no audio file: keep the story moving
+    snd.play().catch(() => {});
+  }
+  playBtn.onclick = () => {
+    if (playing) { stop("▶ המשך"); snd.pause(); clearTimeout(timer); return; }
+    playing = true; playBtn.textContent = "⏸ עצור";
+    const atEnd = cur === TRACKS[tr].beats.length - 1 && done.has(tr);
+    if (atEnd) go(tr < TRACKS.length - 1 ? tr + 1 : 0, 0); else go(tr, cur);
+  };
+  $("prev").onclick = () => cur > 0 ? go(tr, cur - 1) : go(tr - 1, 99);
+  $("next").onclick = () => cur < TRACKS[tr].beats.length - 1 ? go(tr, cur + 1) : go(tr + 1, 0);
+  speedBtn.onclick = () => {
+    rate = SPEEDS[(SPEEDS.indexOf(rate) + 1) % SPEEDS.length]; snd.playbackRate = rate; speedBtn.textContent = "×" + rate;
+    try { localStorage.setItem("j-rate", rate); } catch (e) {}
+    if (playing && snd.duration && !snd.ended) runBar((snd.duration - snd.currentTime) * 1000 / rate + 700);
+  };
+  TRACKS.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "track";
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span>' + t.title + '</span><span class="d">' + t.beats.length + ' ציורים</span>';
+    b.onclick = () => { playing = true; playBtn.textContent = "⏸ עצור"; go(i, 0); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    list.appendChild(b);
+  });
+  window.JApp = { show: (t, b = 1) => go(t - 1, b - 1), svg: (t, b) => svgOf(t - 1, b - 1), tracks: TRACKS.map(t => t.beats.length) };
+  render();
+})();
+</script>
+</body>
+</html>
